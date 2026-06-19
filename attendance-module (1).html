@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Attendance Module</title>
+<style>
+  /* ── Reset & Base ── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --clr-bg: #f5f6fa;
+    --clr-surface: #ffffff;
+    --clr-border: #e2e4ea;
+    --clr-border-strong: #c8cad4;
+    --clr-text: #1a1d27;
+    --clr-text-muted: #6b7280;
+    --clr-text-hint: #9ca3af;
+    --clr-primary: #4f46e5;
+    --clr-primary-hover: #4338ca;
+    --clr-primary-light: #eef2ff;
+    --clr-success: #16a34a;
+    --clr-success-bg: #f0fdf4;
+    --clr-success-border: #bbf7d0;
+    --clr-danger: #dc2626;
+    --clr-danger-bg: #fef2f2;
+    --clr-danger-border: #fecaca;
+    --clr-warning: #d97706;
+    --clr-warning-bg: #fffbeb;
+    --clr-warning-border: #fde68a;
+    --clr-info: #0369a1;
+    --clr-info-bg: #f0f9ff;
+    --clr-info-border: #bae6fd;
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 14px;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+  }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--clr-bg);
+    color: var(--clr-text);
+    min-height: 100vh;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  /* ── Layout ── */
+  .page-wrapper {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem;
+  }
+
+  /* ── Page Header ── */
+  .page-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 2rem;
+  }
+  .page-header-icon {
+    width: 40px; height: 40px;
+    background: var(--clr-primary-light);
+    border-radius: var(--radius-md);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .page-header-icon svg { width: 20px; height: 20px; color: var(--clr-primary); }
+  .page-header-text h1 { font-size: 20px; font-weight: 600; color: var(--clr-text); }
+  .page-header-text p  { font-size: 13px; color: var(--clr-text-muted); margin-top: 1px; }
+
+  /* ── Tab Navigation ── */
+  .tab-nav {
+    display: flex;
+    gap: 4px;
+    background: var(--clr-surface);
+    border: 1px solid var(--clr-border);
+    border-radius: var(--radius-lg);
+    padding: 5px;
+    margin-bottom: 1.5rem;
+    width: fit-content;
+    box-shadow: var(--shadow-sm);
+  }
+  .tab-btn {
+    padding: 8px 20px;
+    border-radius: var(--radius-md);
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--clr-text-muted);
+    transition: all 0.15s ease;
+    display: flex; align-items: center; gap: 7px;
+  }
+  .tab-btn svg { width: 15px; height: 15px; }
+  .tab-btn:hover { color: var(--clr-text); background: var(--clr-bg); }
+  .tab-btn.active {
+    background: var(--clr-primary);
+    color: #fff;
+    box-shadow: 0 2px 6px rgba(79,70,229,0.3);
+  }
+
+  /* ── Card ── */
+  .card {
+    background: var(--clr-surface);
+    border: 1px solid var(--clr-border);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+    box-shadow: var(--shadow-sm);
+  }
+  .card + .card { margin-top: 1rem; }
+  .card-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--clr-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 1rem;
+  }
+
+  /* ── Form Elements ── */
+  label {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--clr-text);
+    margin-bottom: 6px;
+  }
+  select, input[type="date"], input[type="text"] {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid var(--clr-border);
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    color: var(--clr-text);
+    background: var(--clr-surface);
+    outline: none;
+    transition: border-color 0.15s;
+    appearance: none;
+    -webkit-appearance: none;
+  }
+  select:focus, input:focus { border-color: var(--clr-primary); box-shadow: 0 0 0 3px rgba(79,70,229,0.1); }
+
+  .select-wrapper { position: relative; }
+  .select-wrapper::after {
+    content: '';
+    position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+    border: 5px solid transparent; border-top-color: var(--clr-text-muted);
+    pointer-events: none;
+  }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+  @media (max-width: 580px) { .form-row { grid-template-columns: 1fr; } }
+
+  .field { margin-bottom: 1rem; }
+  .field:last-child { margin-bottom: 0; }
+
+  /* ── Attendance Table ── */
+  .attendance-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  .attendance-table thead tr {
+    background: var(--clr-bg);
+    border-bottom: 1px solid var(--clr-border);
+  }
+  .attendance-table th {
+    padding: 10px 14px;
+    text-align: left;
+    font-weight: 600;
+    color: var(--clr-text-muted);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .attendance-table td {
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--clr-border);
+    color: var(--clr-text);
+    vertical-align: middle;
+  }
+  .attendance-table tbody tr:last-child td { border-bottom: none; }
+  .attendance-table tbody tr:hover td { background: var(--clr-bg); }
+
+  /* ── Status Badges ── */
+  .badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 3px 10px;
+    border-radius: 99px;
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .badge-dot { width: 6px; height: 6px; border-radius: 50%; }
+  .badge-present  { background: var(--clr-success-bg); color: var(--clr-success); border: 1px solid var(--clr-success-border); }
+  .badge-absent   { background: var(--clr-danger-bg);  color: var(--clr-danger);  border: 1px solid var(--clr-danger-border); }
+  .badge-cl       { background: var(--clr-info-bg);    color: var(--clr-info);    border: 1px solid var(--clr-info-border); }
+  .badge-sl       { background: var(--clr-warning-bg); color: var(--clr-warning); border: 1px solid var(--clr-warning-border); }
+
+  /* ── Toggle Radio (Present / Absent) ── */
+  .status-toggle { display: flex; gap: 8px; margin-top: 4px; }
+  .status-toggle input[type="radio"] { display: none; }
+  .status-toggle label {
+    padding: 7px 18px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--clr-border);
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--clr-text-muted);
+    transition: all 0.15s;
+    margin-bottom: 0;
+    user-select: none;
+  }
+  .status-toggle input[type="radio"]:checked + label[for*="present"] {
+    background: var(--clr-success-bg);
+    border-color: var(--clr-success);
+    color: var(--clr-success);
+  }
+  .status-toggle input[type="radio"]:checked + label[for*="absent"] {
+    background: var(--clr-danger-bg);
+    border-color: var(--clr-danger);
+    color: var(--clr-danger);
+  }
+
+  /* ── Leave Type Radio ── */
+  .leave-type-group { display: flex; gap: 8px; margin-top: 4px; flex-wrap: wrap; }
+  .leave-radio input[type="radio"] { display: none; }
+  .leave-radio label {
+    padding: 6px 16px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--clr-border);
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--clr-text-muted);
+    transition: all 0.15s;
+    margin-bottom: 0;
+    user-select: none;
+  }
+  .leave-radio input[type="radio"]:checked + label { border-color: var(--clr-primary); color: var(--clr-primary); background: var(--clr-primary-light); }
+
+  /* ── Leave note ── */
+  .leave-note {
+    display: flex; align-items: flex-start; gap: 8px;
+    background: var(--clr-info-bg); border: 1px solid var(--clr-info-border);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    font-size: 12px; color: var(--clr-info);
+    margin-top: 12px;
+  }
+  .leave-note svg { width: 14px; height: 14px; flex-shrink: 0; margin-top: 1px; }
+
+  /* ── Mark Attendance List ── */
+  .employee-row {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    align-items: center;
+    gap: 1rem;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--clr-border);
+  }
+  .employee-row:last-child { border-bottom: none; }
+  .emp-info { display: flex; align-items: center; gap: 10px; }
+  .emp-avatar {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: var(--clr-primary-light);
+    color: var(--clr-primary);
+    font-weight: 600; font-size: 13px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .emp-name { font-weight: 500; font-size: 14px; }
+  .emp-role { font-size: 12px; color: var(--clr-text-muted); }
+
+  /* ── Save Button ── */
+  .btn-primary {
+    background: var(--clr-primary);
+    color: #fff;
+    border: none;
+    padding: 10px 22px;
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.1s;
+    display: inline-flex; align-items: center; gap: 7px;
+  }
+  .btn-primary:hover { background: var(--clr-primary-hover); }
+  .btn-primary:active { transform: scale(0.98); }
+  .btn-primary svg { width: 16px; height: 16px; }
+
+  .btn-secondary {
+    background: var(--clr-surface);
+    color: var(--clr-text);
+    border: 1px solid var(--clr-border);
+    padding: 9px 18px;
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.15s;
+    display: inline-flex; align-items: center; gap: 7px;
+  }
+  .btn-secondary:hover { background: var(--clr-bg); }
+  .btn-secondary svg { width: 15px; height: 15px; }
+
+  .action-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-top: 1.5rem; padding-top: 1.5rem;
+    border-top: 1px solid var(--clr-border);
+  }
+
+  /* ── Stats Cards ── */
+  .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 12px;
+    margin-bottom: 1.5rem;
+  }
+  .stat-card {
+    background: var(--clr-bg);
+    border-radius: var(--radius-md);
+    padding: 14px 16px;
+    border: 1px solid var(--clr-border);
+  }
+  .stat-card-label { font-size: 11px; font-weight: 600; color: var(--clr-text-muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 5px; }
+  .stat-card-value { font-size: 24px; font-weight: 600; color: var(--clr-text); line-height: 1.1; }
+  .stat-card-sub   { font-size: 11px; color: var(--clr-text-hint); margin-top: 3px; }
+  .stat-card.present .stat-card-value { color: var(--clr-success); }
+  .stat-card.absent  .stat-card-value { color: var(--clr-danger); }
+  .stat-card.leave   .stat-card-value { color: var(--clr-info); }
+
+  /* ── Progress Bar ── */
+  .progress-bar-wrap { background: var(--clr-border); border-radius: 99px; height: 8px; overflow: hidden; margin-bottom: 4px; }
+  .progress-bar-fill { height: 100%; border-radius: 99px; background: var(--clr-primary); transition: width 0.4s ease; }
+  .progress-label    { font-size: 12px; color: var(--clr-text-muted); display: flex; justify-content: space-between; }
+
+  /* ── Toast ── */
+  #toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(80px);
+    background: #1e1e2e; color: #fff;
+    padding: 10px 20px; border-radius: var(--radius-md);
+    font-size: 13px; font-weight: 500;
+    box-shadow: var(--shadow-md);
+    transition: transform 0.3s ease, opacity 0.3s ease;
+    opacity: 0; pointer-events: none;
+    display: flex; align-items: center; gap: 8px;
+    white-space: nowrap; z-index: 9999;
+  }
+  #toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+  #toast svg  { width: 16px; height: 16px; color: #4ade80; }
+
+  /* ── Empty State ── */
+  .empty-state { text-align: center; padding: 3rem 1rem; color: var(--clr-text-muted); }
+  .empty-state svg { width: 40px; height: 40px; margin: 0 auto 12px; opacity: 0.4; display: block; }
+  .empty-state p { font-size: 13px; }
+
+  /* ── Tab Sections ── */
+  .tab-section { display: none; }
+  .tab-section.active { display: block; }
+
+  /* ── Utilities ── */
+  .hidden { display: none !important; }
+  .mt-1  { margin-top: 0.5rem; }
+  .mt-2  { margin-top: 1rem; }
+  .text-muted { color: var(--clr-text-muted); font-size: 13px; }
+</style>
+</head>
+<body>
+
+<div class="page-wrapper">
+
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="page-header-icon">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>
+      </svg>
+    </div>
+    <div class="page-header-text">
+      <h1>Attendance</h1>
+      <p>Mark and track employee attendance records</p>
+    </div>
+  </div>
+
+  <!-- Tab Navigation -->
+  <div class="tab-nav">
+    <button class="tab-btn active" onclick="switchTab('mark')" id="tab-mark">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+      Mark Attendance
+    </button>
+    <button class="tab-btn" onclick="switchTab('view')" id="tab-view">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+      View Attendance
+    </button>
+  </div>
+
+  <!-- ═══════════════════════════════════ -->
+  <!--  SECTION 1 : MARK ATTENDANCE       -->
+  <!-- ═══════════════════════════════════ -->
+  <div class="tab-section active" id="section-mark">
+
+    <!-- Filters -->
+    <div class="card">
+      <div class="card-title">Select Date & Department</div>
+      <div class="form-row">
+        <div class="field">
+          <label for="mark-date">Date</label>
+          <input type="date" id="mark-date" />
+        </div>
+        <div class="field">
+          <label for="mark-dept">Department <span class="text-muted">(optional filter)</span></label>
+          <div class="select-wrapper">
+            <select id="mark-dept" onchange="renderMarkList()">
+              <option value="">All Departments</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Employee List -->
+    <div class="card mt-2">
+      <div class="card-title">Employees</div>
+      <div id="mark-list">
+        <div class="empty-state">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          <p>No users found. Add users from the Users module.</p>
+        </div>
+      </div>
+
+      <div class="action-bar" id="mark-action-bar" style="display:none;">
+        <span class="text-muted" id="mark-count-label">0 of 0 marked</span>
+        <button class="btn-primary" onclick="saveAttendance()">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+          Save Attendance
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════ -->
+  <!--  SECTION 2 : VIEW ATTENDANCE       -->
+  <!-- ═══════════════════════════════════ -->
+  <div class="tab-section" id="section-view">
+
+    <!-- User & Month Filter -->
+    <div class="card">
+      <div class="card-title">Filter</div>
+      <div class="form-row">
+        <div class="field">
+          <label for="view-user">Select Employee</label>
+          <div class="select-wrapper">
+            <select id="view-user" onchange="renderViewAttendance()">
+              <option value="">-- Select Employee --</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="view-month">Month</label>
+          <input type="month" id="view-month" onchange="renderViewAttendance()" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div id="view-stats-area" class="hidden">
+
+      <div class="card mt-2">
+        <div class="card-title">Summary</div>
+        <div class="stat-grid">
+          <div class="stat-card">
+            <div class="stat-card-label">Working Days</div>
+            <div class="stat-card-value" id="stat-total">—</div>
+            <div class="stat-card-sub">this month</div>
+          </div>
+          <div class="stat-card present">
+            <div class="stat-card-label">Present</div>
+            <div class="stat-card-value" id="stat-present">—</div>
+            <div class="stat-card-sub">including CL / SL</div>
+          </div>
+          <div class="stat-card absent">
+            <div class="stat-card-label">Absent</div>
+            <div class="stat-card-value" id="stat-absent">—</div>
+            <div class="stat-card-sub">unpaid absences</div>
+          </div>
+          <div class="stat-card leave">
+            <div class="stat-card-label">Leave Days</div>
+            <div class="stat-card-value" id="stat-leave">—</div>
+            <div class="stat-card-sub">CL + SL</div>
+          </div>
+        </div>
+
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <span style="font-size:13px; font-weight:500;">Attendance Rate</span>
+            <span style="font-size:13px; font-weight:600; color:var(--clr-primary);" id="stat-pct">—</span>
+          </div>
+          <div class="progress-bar-wrap">
+            <div class="progress-bar-fill" id="stat-bar" style="width:0%"></div>
+          </div>
+          <div class="progress-label">
+            <span>0%</span><span>100%</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Detail Table -->
+      <div class="card mt-2">
+        <div class="card-title">Daily Log</div>
+        <div style="overflow-x:auto;">
+          <table class="attendance-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Day</th>
+                <th>Status</th>
+                <th>Leave Type</th>
+                <th>Counts As</th>
+              </tr>
+            </thead>
+            <tbody id="view-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+
+    <div id="view-empty" class="card mt-2">
+      <div class="empty-state">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+        <p>Select an employee and month to view attendance records.</p>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast">
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+  <span id="toast-msg">Saved</span>
+</div>
+
+
+<script>
+/* ═══════════════════════════════════════════════════════════
+   INTEGRATION POINT
+   ─────────────────────────────────────────────────────────
+   Replace getUsers() with your actual data source.
+   Expected structure:
+   [
+     {
+       id        : "u1",           // unique string or number
+       name      : "Arun Kumar",   // full name
+       role      : "Developer",    // job title / role
+       department: "Engineering"   // department label
+     },
+     ...
+   ]
+
+   You can:
+   • Import from localStorage: JSON.parse(localStorage.getItem('app_users') || '[]')
+   • Import from a global variable set by your user module: window.AppUsers
+   • Fetch from your API and assign to window.AppUsers before this script runs
+   ═══════════════════════════════════════════════════════════ */
+function getUsers() {
+  /* ── Option 1: From a global set by your User Module ── */
+  if (window.AppUsers && Array.isArray(window.AppUsers)) {
+    return window.AppUsers;
+  }
+
+  /* ── Option 2: From localStorage ── */
+  const stored = localStorage.getItem('app_users');
+  if (stored) {
+    try { return JSON.parse(stored); } catch(e) {}
+  }
+
+  /* ── Fallback demo data (remove when integrated) ── */
+  return [
+    { id: 'u1', name: 'Arun Kumar',   role: 'Frontend Developer', department: 'Engineering' },
+    { id: 'u2', name: 'Priya Rajan',  role: 'Business Analyst',   department: 'Operations' },
+    { id: 'u3', name: 'Muthu Vel',    role: 'UI/UX Designer',      department: 'Design' },
+    { id: 'u4', name: 'Karthik S',    role: 'Project Manager',     department: 'Operations' },
+    { id: 'u5', name: 'Divya Lakshmi',role: 'QA Engineer',         department: 'Engineering' },
+  ];
+}
+
+/* ═══════════════════════════════════════════════════════════
+   ATTENDANCE STORAGE
+   Stored in localStorage as:
+   Key  → "attendance_YYYY-MM-DD"
+   Value→ { userId: { status: "present"|"absent", leaveType: "CL"|"SL"|"none" } }
+   ═══════════════════════════════════════════════════════════ */
+function getAttendanceKey(date) { return `attendance_${date}`; }
+
+function getAttendanceForDate(date) {
+  try { return JSON.parse(localStorage.getItem(getAttendanceKey(date)) || '{}'); }
+  catch(e) { return {}; }
+}
+
+function saveAttendanceForDate(date, data) {
+  localStorage.setItem(getAttendanceKey(date), JSON.stringify(data));
+}
+
+/* ─── Helpers ─── */
+function initials(name) {
+  return name.split(' ').slice(0,2).map(w => w[0]).join('').toUpperCase();
+}
+
+function today() {
+  return new Date().toISOString().slice(0,10);
+}
+
+function formatDate(dateStr) {
+  const d = new Date(dateStr + 'T00:00:00');
+  return d.toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' });
+}
+
+function dayName(dateStr) {
+  const days = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  return days[new Date(dateStr + 'T00:00:00').getDay()];
+}
+
+function isWeekend(dateStr) {
+  const d = new Date(dateStr + 'T00:00:00').getDay();
+  return d === 0 || d === 6;
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  document.getElementById('toast-msg').textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+/* ─── Tab Switch ─── */
+function switchTab(name) {
+  document.querySelectorAll('.tab-section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('section-' + name).classList.add('active');
+  document.getElementById('tab-' + name).classList.add('active');
+}
+
+/* ════════════════════════════════════════
+   MARK ATTENDANCE — Render
+   ════════════════════════════════════════ */
+function populateDeptFilter() {
+  const users = getUsers();
+  const depts = [...new Set(users.map(u => u.department).filter(Boolean))].sort();
+  const sel = document.getElementById('mark-dept');
+  const cur = sel.value;
+  // clear except first option
+  while (sel.options.length > 1) sel.remove(1);
+  depts.forEach(d => {
+    const o = document.createElement('option');
+    o.value = d; o.textContent = d;
+    sel.appendChild(o);
+  });
+  sel.value = cur;
+}
+
+function renderMarkList() {
+  const date    = document.getElementById('mark-date').value;
+  const deptFil = document.getElementById('mark-dept').value;
+  const container = document.getElementById('mark-list');
+  const actionBar  = document.getElementById('mark-action-bar');
+
+  let users = getUsers();
+  if (deptFil) users = users.filter(u => u.department === deptFil);
+
+  if (!users.length) {
+    container.innerHTML = `<div class="empty-state">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+      <p>No employees found.</p></div>`;
+    actionBar.style.display = 'none';
+    return;
+  }
+
+  const existing = date ? getAttendanceForDate(date) : {};
+
+  let html = '';
+  users.forEach(u => {
+    const rec = existing[u.id] || { status: '', leaveType: 'none' };
+    const uid  = `emp_${u.id}`;
+    const isPre = rec.status === 'present';
+    const isAbs = rec.status === 'absent';
+    const lt    = rec.leaveType || 'none';
+
+    html += `
+    <div class="employee-row" id="row_${u.id}">
+      <div class="emp-info">
+        <div class="emp-avatar">${initials(u.name)}</div>
+        <div>
+          <div class="emp-name">${u.name}</div>
+          <div class="emp-role">${u.role || ''}${u.department ? ' · ' + u.department : ''}</div>
+        </div>
+      </div>
+
+      <div>
+        <div class="status-toggle">
+          <input type="radio" name="status_${u.id}" id="present_${u.id}" value="present" onchange="onStatusChange('${u.id}')" ${isPre ? 'checked' : ''} />
+          <label for="present_${u.id}">✓ Present</label>
+          <input type="radio" name="status_${u.id}" id="absent_${u.id}"  value="absent"  onchange="onStatusChange('${u.id}')" ${isAbs ? 'checked' : ''} />
+          <label for="absent_${u.id}">✗ Absent</label>
+        </div>
+      </div>
+
+      <div id="leave_area_${u.id}" class="${isAbs ? '' : 'hidden'}">
+        <div class="leave-type-group">
+          <div class="leave-radio">
+            <input type="radio" name="leave_${u.id}" id="leave_cl_${u.id}"   value="CL"   onchange="updateCountLabel()" ${lt==='CL'   ? 'checked' : ''} />
+            <label for="leave_cl_${u.id}">CL</label>
+          </div>
+          <div class="leave-radio">
+            <input type="radio" name="leave_${u.id}" id="leave_sl_${u.id}"   value="SL"   onchange="updateCountLabel()" ${lt==='SL'   ? 'checked' : ''} />
+            <label for="leave_sl_${u.id}">SL</label>
+          </div>
+          <div class="leave-radio">
+            <input type="radio" name="leave_${u.id}" id="leave_none_${u.id}" value="none" onchange="updateCountLabel()" ${lt==='none' || !lt ? 'checked' : ''} />
+            <label for="leave_none_${u.id}">None</label>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  });
+
+  container.innerHTML = html;
+  actionBar.style.display = 'flex';
+  updateCountLabel();
+}
+
+function onStatusChange(userId) {
+  const status = document.querySelector(`input[name="status_${userId}"]:checked`)?.value;
+  const leaveArea = document.getElementById(`leave_area_${userId}`);
+  if (status === 'absent') {
+    leaveArea.classList.remove('hidden');
+  } else {
+    leaveArea.classList.add('hidden');
+  }
+  updateCountLabel();
+}
+
+function updateCountLabel() {
+  const users = getUsers();
+  const deptFil = document.getElementById('mark-dept').value;
+  let filtered = deptFil ? users.filter(u => u.department === deptFil) : users;
+  let marked = 0;
+  filtered.forEach(u => {
+    const s = document.querySelector(`input[name="status_${u.id}"]:checked`);
+    if (s) marked++;
+  });
+  const lbl = document.getElementById('mark-count-label');
+  if (lbl) lbl.textContent = `${marked} of ${filtered.length} marked`;
+}
+
+function saveAttendance() {
+  const date = document.getElementById('mark-date').value;
+  if (!date) { showToast('Please select a date first.'); return; }
+
+  const users = getUsers();
+  const deptFil = document.getElementById('mark-dept').value;
+  let filtered = deptFil ? users.filter(u => u.department === deptFil) : users;
+
+  const existing = getAttendanceForDate(date);
+  filtered.forEach(u => {
+    const statusEl = document.querySelector(`input[name="status_${u.id}"]:checked`);
+    if (!statusEl) return;
+    const status = statusEl.value;
+    let leaveType = 'none';
+    if (status === 'absent') {
+      const leaveEl = document.querySelector(`input[name="leave_${u.id}"]:checked`);
+      leaveType = leaveEl ? leaveEl.value : 'none';
+    }
+    existing[u.id] = { status, leaveType };
+  });
+
+  saveAttendanceForDate(date, existing);
+  showToast(`Attendance saved for ${formatDate(date)}`);
+}
+
+/* ════════════════════════════════════════
+   VIEW ATTENDANCE — Render
+   ════════════════════════════════════════ */
+function populateViewUserSelect() {
+  const sel = document.getElementById('view-user');
+  const cur = sel.value;
+  while (sel.options.length > 1) sel.remove(1);
+  getUsers().forEach(u => {
+    const o = document.createElement('option');
+    o.value = u.id;
+    o.textContent = u.name + (u.department ? ` (${u.department})` : '');
+    sel.appendChild(o);
+  });
+  if (cur) sel.value = cur;
+}
+
+function renderViewAttendance() {
+  const userId  = document.getElementById('view-user').value;
+  const monthVal = document.getElementById('view-month').value;
+  const statsArea = document.getElementById('view-stats-area');
+  const emptyDiv  = document.getElementById('view-empty');
+
+  if (!userId || !monthVal) {
+    statsArea.classList.add('hidden');
+    emptyDiv.classList.remove('hidden');
+    return;
+  }
+
+  const [year, month] = monthVal.split('-').map(Number);
+  const daysInMonth   = new Date(year, month, 0).getDate();
+
+  // Build list of working days (exclude weekends)
+  const dates = [];
+  for (let d = 1; d <= daysInMonth; d++) {
+    const dStr = `${year}-${String(month).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    if (!isWeekend(dStr)) dates.push(dStr);
+  }
+
+  // Gather records
+  let presentCount = 0, absentCount = 0, leaveCount = 0;
+  const rows = [];
+
+  dates.forEach(dStr => {
+    const rec = getAttendanceForDate(dStr)[userId];
+    const status    = rec ? rec.status    : null;
+    const leaveType = rec ? rec.leaveType : null;
+
+    // Effective: CL/SL → counts as present
+    const effective = (status === 'absent' && (leaveType === 'CL' || leaveType === 'SL'))
+      ? 'present' : (status || null);
+
+    if (effective === 'present') presentCount++;
+    else if (effective === 'absent') absentCount++;
+
+    if (status === 'absent' && (leaveType === 'CL' || leaveType === 'SL')) leaveCount++;
+
+    rows.push({ date: dStr, status, leaveType, effective });
+  });
+
+  const total = dates.length;
+  const pct   = total ? Math.round((presentCount / total) * 100) : 0;
+
+  document.getElementById('stat-total').textContent   = total;
+  document.getElementById('stat-present').textContent = presentCount;
+  document.getElementById('stat-absent').textContent  = absentCount;
+  document.getElementById('stat-leave').textContent   = leaveCount;
+  document.getElementById('stat-pct').textContent     = pct + '%';
+  document.getElementById('stat-bar').style.width     = pct + '%';
+
+  // Table
+  let tableHtml = '';
+  rows.forEach(r => {
+    const statusBadge = !r.status
+      ? '<span style="color:var(--clr-text-hint);font-size:12px;">Not marked</span>'
+      : r.status === 'present'
+        ? `<span class="badge badge-present"><span class="badge-dot" style="background:var(--clr-success)"></span>Present</span>`
+        : `<span class="badge badge-absent"><span class="badge-dot" style="background:var(--clr-danger)"></span>Absent</span>`;
+
+    const leaveBadge = r.status === 'absent' && r.leaveType && r.leaveType !== 'none'
+      ? (r.leaveType === 'CL'
+          ? `<span class="badge badge-cl">Casual Leave</span>`
+          : `<span class="badge badge-sl">Sick Leave</span>`)
+      : '<span style="color:var(--clr-text-hint);font-size:12px;">—</span>';
+
+    const effectiveBadge = !r.status
+      ? '<span style="color:var(--clr-text-hint);font-size:12px;">—</span>'
+      : r.effective === 'present'
+        ? `<span class="badge badge-present">Present</span>`
+        : `<span class="badge badge-absent">Absent</span>`;
+
+    tableHtml += `
+    <tr>
+      <td>${formatDate(r.date)}</td>
+      <td style="color:var(--clr-text-muted)">${dayName(r.date)}</td>
+      <td>${statusBadge}</td>
+      <td>${leaveBadge}</td>
+      <td>${effectiveBadge}</td>
+    </tr>`;
+  });
+
+  if (!tableHtml) {
+    tableHtml = `<tr><td colspan="5" style="text-align:center;color:var(--clr-text-hint);padding:2rem">No working days found for this month.</td></tr>`;
+  }
+
+  document.getElementById('view-table-body').innerHTML = tableHtml;
+  statsArea.classList.remove('hidden');
+  emptyDiv.classList.add('hidden');
+}
+
+/* ════════════════════════════════════════
+   INIT
+   ════════════════════════════════════════ */
+function init() {
+  // Set defaults
+  document.getElementById('mark-date').value = today();
+
+  const now = new Date();
+  document.getElementById('view-month').value =
+    `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
+
+  populateDeptFilter();
+  populateViewUserSelect();
+  renderMarkList();
+}
+
+// Re-initialise whenever this module's tab becomes visible
+// (useful if users are added dynamically in another tab)
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    setTimeout(() => {
+      populateDeptFilter();
+      populateViewUserSelect();
+    }, 50);
+  });
+});
+
+document.addEventListener('DOMContentLoaded', init);
+
+/* ════════════════════════════════════════
+   PUBLIC API
+   ─────────────────────────────────────
+   Call these from your main app if needed:
+   AttendanceModule.refresh()         → re-reads users and redraws
+   AttendanceModule.getRecord(date)   → returns attendance object for a date
+   ════════════════════════════════════════ */
+window.AttendanceModule = {
+  refresh() {
+    populateDeptFilter();
+    populateViewUserSelect();
+    renderMarkList();
+  },
+  getRecord(date) {
+    return getAttendanceForDate(date);
+  }
+};
+</script>
+</body>
+</html>
